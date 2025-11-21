@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NESA Search Results</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #202124;
+            color: #e8eaed;
+        }
+        
+        .header {
+            background-color: #171717;
+            padding: 15px 30px;
+            border-bottom: 1px solid #303134;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1eff00;
+            text-shadow: 0 0 10px #1eff00;
+            text-decoration: none;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .search-header {
+            flex: 1;
+            max-width: 700px;
+        }
+        
+        .search-box {
+            width: 100%;
+            height: 44px;
+            font-size: 16px;
+            padding: 0 15px;
+            border: 1px solid #5f6368;
+            border-radius: 24px;
+            outline: none;
+            background-color: #303134;
+            color: #e8eaed;
+        }
+        
+        .search-box:focus {
+            border-color: #1eff00;
+            background-color: #303134;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .stats {
+            color: #bdc1c6;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        
+        .result {
+            margin-bottom: 35px;
+        }
+        
+        .result-url {
+            color: #bdc1c6;
+            font-size: 14px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .favicon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+        
+        .result-title {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .result-title a {
+            color: #8ab4f8;
+            text-decoration: none;
+        }
+        
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+        
+        .result-title a:visited {
+            color: #c58af9;
+        }
+        
+        .result-snippet {
+            color: #bdc1c6;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .no-results {
+            text-align: center;
+            margin-top: 50px;
+        }
+        
+        .no-results h2 {
+            color: #e8eaed;
+            margin-bottom: 10px;
+        }
+        
+        .no-results p {
+            color: #bdc1c6;
+        }
+        
+        .search-button {
+            background-color: #1eff00;
+            color: #1a1a1a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .search-button:hover {
+            background-color: #17d900;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="nesa95 copy.html" class="logo">NESA 95</a>
+        <div class="search-header">
+            <input type="text" class="search-box" id="searchInput" placeholder="Search NESA...">
+        </div>
+        <button class="search-button" onclick="performSearch()">Find:</button>
+        <button class="search-button" onclick="clearSearch()">Clear:</button>
+        <button class="search-button" onclick="showAllWebsites()">Show All Websites</button>
+    </div>
+    
+    <div class="container">
+        <div class="stats" id="stats"></div>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // Get search query from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const query = urlParams.get('q') || '';
+        
+        // Set search box value
+        document.getElementById('searchInput').value = query;
+        
+        // Sample search results (you can replace this with actual search API)
+        const sampleResults = [
+            {
+                title: "Polyblocks - Official Game",
+                url: "https://polyblocks.onrender.com",
+                snippet: "Polyblocks is a 3D block-building game with multiple game modes including Playground, Battle, Parkour, and Anarchy. Download Pre-test 0.5 now!"
+            },
+            {
+                title: "NESA Explorer - Web Browser",
+                url: "https://polyblocks.onrender.com/explorer",
+                snippet: "NESA Explorer is the official web browser for NESA 95. Experience the web with cutting-edge technology from 1995."
+            },
+            {
+                title: "NESA 95 - Home",
+                url: "https://polyblocks.onrender.com/home",
+                snippet: "Welcome to NESA 95, your gateway to the digital world. Latest news, updates, and downloads for all NESA products."
+            },
+            {
+                title: "Polyblocks Download Center",
+                url: "https://polyblocks.onrender.com/download",
+                snippet: "Download the latest version of Polyblocks Pre-test 0.5. Features include multiplayer support, new game modes, and improved graphics."
+            },
+            {
+                title: "NESA Search Engine Documentation",
+                url: "https://polyblocks.onrender.com/docs",
+                snippet: "Learn how to use NESA Search Engine (ASBAN) to find content across the NESA platform. Advanced search tips and tricks included."
+            },
+            {
+                title: "YouTube - Videos, Music and Live Streams",
+                url: "https://www.youtube.com",
+                snippet: "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube."
+            },
+            {
+                title: "Google - Search Engine",
+                url: "https://www.google.com",
+                snippet: "Search the world's information, including webpages, images, videos and more. Google has many special features to help you find exactly what you're looking for."
+            },
+            {
+                title: "Wikipedia - The Free Encyclopedia",
+                url: "https://www.wikipedia.org",
+                snippet: "Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation."
+            },
+            {
+                title: "GitHub - Where the world builds software",
+                url: "https://github.com",
+                snippet: "GitHub is where over 100 million developers shape the future of software, together. Contribute to the open source community, manage your Git repositories."
+            },
+            {
+                title: "Stack Overflow - Developer Community",
+                url: "https://stackoverflow.com",
+                snippet: "Stack Overflow is the largest, most trusted online community for developers to learn, share their programming knowledge, and build their careers."
+            },
+            {
+                title: "Reddit - Dive into anything",
+                url: "https://www.reddit.com",
+                snippet: "Reddit is a network of communities where people can dive into their interests, hobbies and passions. There's a community for whatever you're interested in."
+            },
+            {
+                title: "Twitter - Social Media Platform",
+                url: "https://twitter.com",
+                snippet: "From breaking news and entertainment to sports and politics, get the full story with all the live commentary on Twitter."
+            },
+            {
+                title: "Discord - Chat for Communities",
+                url: "https://discord.com",
+                snippet: "Discord is the easiest way to talk over voice, video, and text. Talk, chat, hang out, and stay close with your friends and communities."
+            },
+            {
+                title: "Twitch - Live Streaming Platform",
+                url: "https://www.twitch.tv",
+                snippet: "Twitch is the world's leading video platform and community for gamers. Watch and chat now with millions of other fans from around the world."
+            },
+            {
+                title: "Steam - Gaming Platform",
+                url: "https://store.steampowered.com",
+                snippet: "Steam is the ultimate destination for playing, discussing, and creating games. Browse thousands of games and discover your next favorite."
+            },
+            {
+                title: "Amazon - Online Shopping",
+                url: "https://www.amazon.com",
+                snippet: "Free shipping on millions of items. Get the best of Shopping and Entertainment with Prime. Enjoy low prices and great deals on the largest selection."
+            },
+            {
+                title: "Netflix - Watch TV Shows Online",
+                url: "https://www.netflix.com",
+                snippet: "Watch Netflix movies & TV shows online or stream right to your smart TV, game console, PC, Mac, mobile, tablet and more."
+            },
+            {
+                title: "Spotify - Music Streaming",
+                url: "https://www.spotify.com",
+                snippet: "Spotify is a digital music service that gives you access to millions of songs, podcasts and videos from artists all over the world."
+            },
+            {
+                title: "MDN Web Docs - Resources for developers",
+                url: "https://developer.mozilla.org",
+                snippet: "The MDN Web Docs site provides information about Open Web technologies including HTML, CSS, and APIs for both Web sites and progressive web apps."
+            },
+            {
+                title: "W3Schools - Web Development Tutorials",
+                url: "https://www.w3schools.com",
+                snippet: "W3Schools offers free online tutorials, references and exercises in all the major languages of the web. Covering popular subjects like HTML, CSS, JavaScript, Python, SQL, Java, and many more."
+            }
+        ];
+        
+        function displayResults() {
+            const resultsDiv = document.getElementById('results');
+            const statsDiv = document.getElementById('stats');
+            
+            if (!query) {
+                resultsDiv.innerHTML = '<div class="no-results"><h2>No search query</h2><p>Please enter a search term.</p></div>';
+                return;
+            }
+            
+            // Filter results based on query
+            const filteredResults = sampleResults.filter(result => 
+                result.title.toLowerCase().includes(query.toLowerCase()) ||
+                result.snippet.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            if (filteredResults.length === 0) {
+                resultsDiv.innerHTML = `<div class="no-results"><h2>No results found for "${query}"</h2><p>Try different keywords or check your spelling.</p></div>`;
+                statsDiv.innerHTML = '';
+                return;
+            }
+            
+            // Display stats
+            statsDiv.innerHTML = `About ${filteredResults.length} results (0.${Math.floor(Math.random() * 99) + 10} seconds)`;
+            
+            // Display results
+            let html = '';
+            filteredResults.forEach(result => {
+                // Highlight query in snippet
+                const highlightedSnippet = result.snippet.replace(
+                    new RegExp(query, 'gi'),
+                    match => `<strong>${match}</strong>`
+                );
+                
+                html += `
+                    <div class="result">
+                        <div class="result-url">
+                            <span class="favicon">🌐</span>
+                            <span>${result.url}</span>
+                        </div>
+                        <div class="result-title">
+                            <a href="${result.url}">${result.title}</a>
+                        </div>
+                        <div class="result-snippet">${highlightedSnippet}</div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function performSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchTerm = searchInput.value.trim();
+            
+            if (searchTerm) {
+                window.location.href = `search.html?q=${encodeURIComponent(searchTerm)}`;
+            }
+        }
+        
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            window.location.href = 'search.html';
+        }
+        
+        function showAllWebsites() {
+            const resultsDiv = document.getElementById('results');
+            const statsDiv = document.getElementById('stats');
+            
+            statsDiv.innerHTML = `Showing all ${sampleResults.length} websites`;
+            
+            let html = '';
+            sampleResults.forEach(result => {
+                html += `
+                    <div class="result">
+                        <div class="result-url">
+                            <span class="favicon">🌐</span>
+                            <span>${result.url}</span>
+                        </div>
+                        <div class="result-title">
+                            <a href="${result.url}">${result.title}</a>
+                        </div>
+                        <div class="result-snippet">${result.snippet}</div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+            document.getElementById('searchInput').value = '';
+        }
+        
+        // Allow Enter key to search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        // Display results on load
+        displayResults();
+    </script>
+</body>
+</html>
